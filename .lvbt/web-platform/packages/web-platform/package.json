@@ -1,6 +1,6 @@
 {
   "name": "@lasvegasfortransit/web-platform",
-  "version": "0.7.3",
+  "version": "0.9.1",
   "description": "Provider-neutral deployment, provisioning, and validation primitives for LVBT web repositories.",
   "license": "MIT",
   "type": "module",
@@ -32,7 +32,7 @@
     "node": ">=24"
   },
   "dependencies": {
-    "zod": "4.5.4",
+    "zod": "4.6.7",
     "playwright-core": "1.62.1",
     "jsonc-parser": "3.3.1",
     "acorn": "8.18.0"
