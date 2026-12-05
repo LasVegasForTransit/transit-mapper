@@ -14,7 +14,11 @@ creation command directly.
 ## Mandatory checklist
 
 1. Confirm that the user authorized creating the issue or pull request.
-2. Search the repository for an issue or open pull request covering the work.
+2. Fetch `main` and search the repository's issues, open pull requests, and recently merged pull
+   requests for the same work. Stop and report when it is already done or in flight. To change an
+   open pull request, push to its branch instead of opening another. When you must replace one,
+   write `Replaces #N` in the new body; the helper closes #N with a link once the new pull request
+   exists.
 3. Choose the bug, feature, or pull request template from this skill's `assets/`.
 4. Write complete, concise repository-specific prose. The TL;DR names the outcome a person can use
    or observe; the overview explains the important behavior, constraint, or trade-off without

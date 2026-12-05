@@ -77,6 +77,14 @@ function run(command, args, options = {}) {
   return result.stdout.trim();
 }
 
+/** Pull requests this body says it replaces, in the same form the close-replaced workflow reads. */
+function replacedPullRequests(body) {
+  const numbers = [...body.matchAll(/\b(?:replaces|supersedes)\s+#(\d+)/gi)].map((match) =>
+    Number(match[1]),
+  );
+  return [...new Set(numbers)];
+}
+
 function normalize(value) {
   return value.replaceAll('\r\n', '\n').trimEnd();
 }
@@ -192,6 +200,7 @@ if (options.audit_check || options.audit_target) {
   labels = [label, 'audit-owned', `audit:${options.audit_check}`, `target:${options.audit_target}`];
 }
 
+const replaces = options.kind === 'pr' ? replacedPullRequests(body) : [];
 const preview = {
   valid: true,
   kind: options.kind,
@@ -199,6 +208,7 @@ const preview = {
   body,
   ...(label ? { label } : {}),
   ...(labels ? { labels } : {}),
+  ...(replaces.length ? { replaces } : {}),
 };
 if (options.dryRun) {
   process.stdout.write(
@@ -258,6 +268,13 @@ if (options.kind === 'issue') {
   verifyStored(preview, stored);
   preview.number = stored.number;
   preview.url = stored.url;
+  // A replacement closes what it replaces at once, so two pull requests never carry the same work.
+  for (const number of replaces) {
+    if (number === stored.number) continue;
+    const state = run('gh', ['pr', 'view', String(number), '--json', 'state', '--jq', '.state']);
+    if (state !== 'OPEN') continue;
+    run('gh', ['pr', 'close', String(number), '--comment', `Replaced by #${stored.number}.`]);
+  }
 }
 
 process.stdout.write(options.json ? `${JSON.stringify(preview)}\n` : `${preview.url}\n`);
