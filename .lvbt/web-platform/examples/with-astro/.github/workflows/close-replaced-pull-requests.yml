@@ -1,7 +1,7 @@
 name: Close replaced pull requests
 
 on:
-  pull_request_target:
+  pull_request:
     types: [closed]
 
 permissions:
@@ -9,4 +9,4 @@ permissions:
 
 jobs:
   close:
-    uses: LasVegasForTransit/repository-tooling/.github/workflows/close-replaced-pull-requests.yml@8aef01cd070e1df30f54370d6a4480ab02ab8454
+    uses: LasVegasForTransit/repository-tooling/.github/workflows/close-replaced-pull-requests.yml@c953b131c782467ef2485ad22d71815321339dbe
