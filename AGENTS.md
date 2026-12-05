@@ -194,3 +194,9 @@ Agents use the same visible structure; there are no hidden markers or
 GitHub-side prose checks. The plugin ships inside the vendored `@lasvegasfortransit/cli`.
 `pnpm standards:check` verifies the recorded release, source commit, content
 hash, and every file before any repository check runs.
+
+## Shared resource policy
+
+Follow the shared [resource policy](.lvbt/agent-resource-policy.md) before running work.
+
+This shared policy supplements the project-specific instructions in this file.
