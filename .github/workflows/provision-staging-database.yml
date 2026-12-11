@@ -1,0 +1,48 @@
+name: Provision staging database
+
+# Named staging binds its own D1 database, transitmapper-preview, which
+# platform.json declares. This creates it from CI with the production
+# environment's Cloudflare token, so setup never needs a maintainer's machine.
+# It is idempotent: an existing database is found by name and left unchanged.
+# The run reports the database ID as a notice for the reviewed config change
+# that commits it to wrangler.toml and the release preview bindings.
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/provision-staging-database.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: provision-staging-database
+  cancel-in-progress: false
+
+jobs:
+  database:
+    name: Ensure transitmapper-preview exists
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      DATABASE: transitmapper-preview
+    steps:
+      - name: Find or create the staging database
+        run: |
+          set -euo pipefail
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database"
+          auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          id=$(curl -fsS -H "$auth" "$api?name=$DATABASE&per_page=100" |
+            jq -r --arg name "$DATABASE" '[.result[] | select(.name == $name)][0].uuid // ""')
+          action=found
+          if [ -z "$id" ]; then
+            id=$(curl -fsS -H "$auth" -H 'Content-Type: application/json' \
+              --data "$(jq -nc --arg name "$DATABASE" '{name: $name}')" "$api" |
+              jq -er '.result.uuid')
+            action=created
+          fi
+          echo "::notice title=$DATABASE D1 database ($action)::$id"
+          echo "$DATABASE D1 database ($action): \`$id\`" >> "$GITHUB_STEP_SUMMARY"
