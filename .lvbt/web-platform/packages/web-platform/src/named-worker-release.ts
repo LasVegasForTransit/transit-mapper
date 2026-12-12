@@ -100,6 +100,7 @@ function assertNamedPreviewOrigin(config: ReleaseConfiguration): void {
 }
 export async function assertNamedPreviewProtection(config: ReleaseConfiguration): Promise<void> {
   assertNamedPreviewOrigin(config);
+  if (config.previewProtection === 'public') return;
   const anonymous = await accessFetch(config.previewUrl, config.previewUrl);
   if (![302, 401, 403].includes(anonymous.status))
     throw new Error('Named staging requires Access anonymous denial before deploying saved bytes.');
@@ -110,8 +111,10 @@ export async function verifyNamedPreview(
   release: WebsiteRelease,
 ): Promise<void> {
   assertNamedPreviewOrigin(config);
-  const credentials = accessCredentials(process.env);
-  if (!credentials) throw new Error('Named staging verification requires Access credentials.');
+  const credentials =
+    config.previewProtection === 'public' ? undefined : accessCredentials(process.env);
+  if (!credentials && config.previewProtection !== 'public')
+    throw new Error('Named staging verification requires Access credentials.');
   await waitForReleaseIdentity(
     config.previewUrl,
     {
@@ -119,6 +122,6 @@ export async function verifyNamedPreview(
       releaseId: release.releaseId,
       ...(release.app ? { app: release.app } : {}),
     },
-    { credentials },
+    credentials ? { credentials } : {},
   );
 }

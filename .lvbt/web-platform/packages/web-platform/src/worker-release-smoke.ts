@@ -154,8 +154,12 @@ export async function runWorkerReleaseSmoke(
           ? `${config.publicPath ?? '/'}${config.smoke.path.slice(1)}`
           : config.smoke.path,
     },
-    protected: values.protected,
-    credentials: values.protected ? accessCredentials(process.env) : undefined,
+    // A public named staging origin admits anonymous requests, so it needs no Access credential.
+    protected: values.protected && config.previewProtection !== 'public',
+    credentials:
+      values.protected && config.previewProtection !== 'public'
+        ? accessCredentials(process.env)
+        : undefined,
     timeoutMs: values['wait-for-propagation'] ? 180_000 : 0,
   });
   process.stdout.write(
