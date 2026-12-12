@@ -17,4 +17,4 @@ concurrency:
 
 jobs:
   audit:
-    uses: LasVegasForTransit/repository-tooling/.github/workflows/audit.yml@3567f0cb1345e8756eb5d84e0a3ea7b62695125a
+    uses: LasVegasForTransit/repository-tooling/.github/workflows/audit.yml@cc8a9cf6af844c8a7be40356d488473f55f54fe3
