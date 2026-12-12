@@ -53,7 +53,8 @@ function limiter(namespace: string, limit: number, period: 10 | 60, preview: boo
 }
 function previewDatabaseId(): string {
   const override = process.env.TRANSITMAPPER_PREVIEW_DB_ID;
-  return override ? override : databaseId(true);
+  if (override) return override;
+  return databaseId(true);
 }
 
 export default defineConfig(({ mode }) => {
