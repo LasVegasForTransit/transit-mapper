@@ -228,7 +228,7 @@ NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 [[env.preview.d1_databases]]
 binding = "DB"
 database_name = "transitmapper-preview"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "bb0dc7e2-0283-4c2e-a2be-2522d7e402c7"
 migrations_dir = "src/migrations"
 
 # The production bucket, deliberately: the Worker only ever reads GTFS archives,

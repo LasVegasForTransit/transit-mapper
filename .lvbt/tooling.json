@@ -45,7 +45,82 @@
     "workersDevSubdomain": "las-vegas-for-better-transit",
     "artifactPrefix": "transitmapper-release",
     "publicationMode": "named-staging",
-    "previewBindingsEnv": "LVBT_PREVIEW_BINDINGS",
+    "previewProtection": "public",
+    "previewBindings": {
+      "SITE_URL": {
+        "type": "text",
+        "value": "https://transitmapper-preview.las-vegas-for-better-transit.workers.dev"
+      },
+      "NOMINATIM_URL": {
+        "type": "text",
+        "value": "https://nominatim.openstreetmap.org/search"
+      },
+      "DB": {
+        "type": "d1",
+        "name": "transitmapper-preview",
+        "id": "bb0dc7e2-0283-4c2e-a2be-2522d7e402c7"
+      },
+      "GTFS_ARCHIVES": {
+        "type": "r2",
+        "name": "transitmapper-data"
+      },
+      "PLACE_SEARCH_GATE": {
+        "type": "durable-object",
+        "worker": "transitmapper-preview",
+        "exportName": "PlaceSearchGate"
+      },
+      "SHARE_CREATE_LIMITER": {
+        "type": "rate-limit",
+        "namespace": "2001",
+        "simple": {
+          "limit": 20,
+          "period": 60
+        }
+      },
+      "VIEW_CREATE_LIMITER": {
+        "type": "rate-limit",
+        "namespace": "2006",
+        "simple": {
+          "limit": 20,
+          "period": 60
+        }
+      },
+      "PERFORMANCE_SAMPLE_LIMITER": {
+        "type": "rate-limit",
+        "namespace": "2005",
+        "simple": {
+          "limit": 10,
+          "period": 60
+        }
+      },
+      "PLACE_SEARCH_LIMITER": {
+        "type": "rate-limit",
+        "namespace": "2002",
+        "simple": {
+          "limit": 10,
+          "period": 60
+        }
+      },
+      "PLACE_UPSTREAM_LIMITER": {
+        "type": "rate-limit",
+        "namespace": "2004",
+        "simple": {
+          "limit": 1,
+          "period": 10
+        }
+      },
+      "OSM_TILE_LIMITER": {
+        "type": "rate-limit",
+        "namespace": "2003",
+        "simple": {
+          "limit": 60,
+          "period": 60
+        }
+      },
+      "ASSETS": {
+        "type": "assets"
+      }
+    },
     "previewReadOnlyBindings": ["GTFS_ARCHIVES"],
     "migrations": [
       {

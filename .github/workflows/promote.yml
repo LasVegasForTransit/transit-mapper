@@ -28,7 +28,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     uses: LasVegasForTransit/repository-tooling/.github/workflows/release-source.yml@3567f0cb1345e8756eb5d84e0a3ea7b62695125a
     with:
-      preview-environment: preview
+      preview-environment: production
       run-id: ${{ inputs.run_id }}
     secrets: inherit
   promote:
@@ -45,7 +45,7 @@ jobs:
       app-directory: apps/worker
       acceptance-directory: apps/web
       url: https://map.lasvegasfortransit.org
-      preview-environment: preview
+      preview-environment: production
       production-environment: production
       smoke-script: api
       browser-script: release:acceptance

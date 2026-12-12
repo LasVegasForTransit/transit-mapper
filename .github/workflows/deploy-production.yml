@@ -145,11 +145,32 @@ jobs:
       app-directory: apps/worker
       acceptance-directory: apps/web
       url: https://transitmapper-preview.las-vegas-for-better-transit.workers.dev
-      preview-environment: preview
+      # Staging deploys reviewed main builds with the production environment's
+      # Cloudflare token: the preview environment has none, and CI cannot copy one.
+      preview-environment: production
       production-environment: production
       smoke-script: api
       browser-script: release:acceptance
     secrets: inherit
+  # Merging to main ships to production: once staging passes, dispatch the
+  # promotion of these exact saved bytes. A run started with GITHUB_TOKEN raises
+  # no workflow_run event, so the hand-off is an explicit dispatch.
+  promote:
+    name: Promote staged release
+    needs: staging
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ github.run_id }}
+    steps:
+      - name: Dispatch promotion
+        run: >-
+          gh workflow run promote.yml --repo "$GITHUB_REPOSITORY" --ref main -f run_id="$RUN_ID"
+          -f request_id="merge-$RUN_ID"
   archive:
     name: Attach signed retained release to the published version
     needs: [release, build, attest]
@@ -162,7 +183,6 @@ jobs:
     environment: production
     env:
       GH_TOKEN: ${{ github.token }}
-      LVBT_PREVIEW_BINDINGS: ${{ vars.LVBT_PREVIEW_BINDINGS }}
       RELEASE_TAG: ${{ needs.release.outputs.tag_name }}
     steps:
       - name: Checkout reviewed release tools

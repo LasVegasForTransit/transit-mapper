@@ -145,25 +145,20 @@ subdomain. Follow [when a preview fails](operations.md#when-a-preview-fails) if 
 preview target cannot be resolved. Preserve the existing release and performance
 gates; this setup migration does not publish a release.
 
-## Protected retained staging
+## Retained staging
 
-The main release workflow now retains and signs a build before deploying only the
-`transitmapper-preview` Worker. Production publication uses `pnpm promote` and the same
-saved bytes. Existing `preview` and `production` credential environment names stay in use.
+Every merge to main retains and signs a build, deploys only the `transitmapper-preview` Worker,
+and, once staging passes, dispatches `Promote TransitMapper release` for the same saved bytes.
+Staging and promotion use the `production` environment's Cloudflare token.
 
-Before enabling that path, a maintainer must review the real `transitmapper-preview` D1
-ID and the `LVBT_PREVIEW_BINDINGS` repository variable. The zero UUID in `wrangler.toml`
-is a local placeholder and cannot pass shared release packaging. Update IDs only through
-a reviewed configuration pull request; do not guess an ID or copy the production database.
-The JSON declaration includes every canonical binding: `DB`, `GTFS_ARCHIVES`,
+`Provision staging database` creates the `transitmapper-preview` D1 database from CI and
+reports its ID. The ID is committed in `wrangler.toml` and in the release `previewBindings` of
+`.lvbt/tooling.json`, which declares every canonical binding: `DB`, `GTFS_ARCHIVES`,
 `PLACE_SEARCH_GATE`, six limiters, `ASSETS`, `SITE_URL`, and `NOMINATIM_URL`. The preview
 Durable Object Worker is `transitmapper-preview`; limiter namespaces are `2001` through
 `2006`, preserving the matching production periods and limits. `GTFS_ARCHIVES` deliberately
-reads `transitmapper-data` through the reviewed read-only handler contract.
+reads `transitmapper-data` through the reviewed read-only handler contract. Change these IDs
+only through a reviewed configuration pull request.
 
-Protect `transitmapper-preview.las-vegas-for-better-transit.workers.dev` in Cloudflare Access
-before the first saved deployment. An unauthenticated request must return denial. Add the
-approved service token's `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` only to the
-existing `preview` GitHub environment through maintainer setup. Production jobs receive
-no Access credentials; they verify the successful same-run immutable candidate proof.
-These are readiness requirements, not changes performed by an agent session.
+Staging is public and unindexed (`previewProtection: "public"`), so it needs no Cloudflare
+Access application or Access credentials.
