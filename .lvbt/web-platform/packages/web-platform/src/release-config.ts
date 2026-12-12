@@ -42,6 +42,9 @@ export const releaseConfigurationSchema = z
       })
       .optional(),
     previewOnly: z.boolean().optional(),
+    // Named staging sits behind Cloudflare Access unless the repository opts into a public,
+    // unindexed staging origin, such as one whose PR previews are already public.
+    previewProtection: z.enum(['access', 'public']).optional(),
     publicationMode: publicationMode.optional(),
     productionPublicationMode: publicationMode.optional(),
     previewReadOnlyBindings: z

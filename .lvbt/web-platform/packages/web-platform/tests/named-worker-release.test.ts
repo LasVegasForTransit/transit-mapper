@@ -4,7 +4,11 @@ import path from 'node:path';
 import { expect, test, vi } from 'vitest';
 import { runWorkerRelease } from '../src/worker-release-command.js';
 import { packageRelease, verifyRelease } from '../src/saved-release-artifact.js';
-import { namedDeployReceipt, verifyNamedPreview } from '../src/named-worker-release.js';
+import {
+  assertNamedPreviewProtection,
+  namedDeployReceipt,
+  verifyNamedPreview,
+} from '../src/named-worker-release.js';
 const identity = { commit: 'a'.repeat(40), releaseId: '123' };
 const version = '12345678-1234-4234-8234-123456789abc';
 const config = {
@@ -197,6 +201,53 @@ test('direct named activation verification rejects a namesake in another account
       ),
     ).rejects.toThrow('reviewed Worker');
     expect(fetch).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('Access-protected named staging still requires anonymous denial and credentials', async () => {
+  const fetch = vi.fn(() => new Response('open', { status: 200 }));
+  vi.stubGlobal('fetch', fetch);
+  try {
+    await expect(assertNamedPreviewProtection(config)).rejects.toThrow('anonymous denial');
+    const root = await mkdtemp(path.join(os.tmpdir(), 'named-access-'));
+    try {
+      const { release } = await fixture(root);
+      vi.stubEnv('CF_ACCESS_CLIENT_ID', '');
+      vi.stubEnv('CF_ACCESS_CLIENT_SECRET', '');
+      await expect(verifyNamedPreview(config, release)).rejects.toThrow('Access credentials');
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  } finally {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  }
+});
+
+test('a declared public named staging origin verifies its release without Access', async () => {
+  const publicConfig = { ...config, previewProtection: 'public' as const };
+  const root = await mkdtemp(path.join(os.tmpdir(), 'named-public-'));
+  try {
+    const { release } = await fixture(root);
+    vi.stubEnv('CF_ACCESS_CLIENT_ID', '');
+    vi.stubEnv('CF_ACCESS_CLIENT_SECRET', '');
+    const fetch = vi.fn((_url: string, init?: RequestInit) => {
+      expect(new Headers(init?.headers).has('CF-Access-Client-Id')).toBe(false);
+      return Response.json({ commit: release.commit, releaseId: release.releaseId });
+    });
+    vi.stubGlobal('fetch', fetch);
+    await expect(assertNamedPreviewProtection(publicConfig)).resolves.toBeUndefined();
+    await expect(verifyNamedPreview(publicConfig, release)).resolves.toBeUndefined();
+    await expect(
+      assertNamedPreviewProtection({
+        ...publicConfig,
+        previewUrl: 'https://app-preview.foreign-account.workers.dev',
+      }),
+    ).rejects.toThrow('reviewed Worker');
   } finally {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();

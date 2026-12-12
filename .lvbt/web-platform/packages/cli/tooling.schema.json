@@ -495,6 +495,9 @@
         "previewOnly": {
           "type": "boolean"
         },
+        "previewProtection": {
+          "enum": ["access", "public"]
+        },
         "workersDevSubdomainEnv": {
           "type": "string",
           "pattern": "^[A-Z_][A-Z0-9_]*$"
@@ -633,6 +636,9 @@
         },
         "previewOnly": {
           "$ref": "#/properties/release/properties/previewOnly"
+        },
+        "previewProtection": {
+          "$ref": "#/properties/release/properties/previewProtection"
         },
         "workersDevSubdomainEnv": {
           "$ref": "#/properties/release/properties/workersDevSubdomainEnv"
