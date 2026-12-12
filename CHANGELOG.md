@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.11.2](https://github.com/LasVegasForTransit/transit-mapper/compare/v0.11.1...v0.11.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* inherit shared root compiler and test settings ([c2f3e75](https://github.com/LasVegasForTransit/transit-mapper/commit/c2f3e75d1849f084292c3e008d5c1cd7dbbd5db5))
+* **pwa:** precache the map driver the offline editor loads ([e359e82](https://github.com/LasVegasForTransit/transit-mapper/commit/e359e8298063de343a2a654e5422fb618513fbd6))
+* **worker:** read the preview DB override without a ternary ([6e2e511](https://github.com/LasVegasForTransit/transit-mapper/commit/6e2e511d1fd8d854587d6b0f5e89dc3affd8165e))
+* **worker:** satisfy nullish-coalescing lint in preview DB lookup ([a34de4b](https://github.com/LasVegasForTransit/transit-mapper/commit/a34de4bc4a821b275c58273c639e11608df7b398))
+
 ## [0.11.1](https://github.com/LasVegasForTransit/transit-mapper/compare/v0.11.0...v0.11.1) (2026-09-24)
 
 
