@@ -1,8 +1,10 @@
 # Keeps this repository on the latest release of the LVBT repository standard.
-# Each day it compares .lvbt/web-platform.json with the newest release of
-# repository-tooling. When a release is newer, it applies it with the
-# release's own updater and opens one pull request that merges itself once
-# Validate passes. It uses only this workflow's own token.
+# Every 15 minutes a short job compares .lvbt/web-platform.json with the
+# newest release of repository-tooling. When a release is newer and no update
+# pull request is open for it yet, the update job applies it with the release's
+# own updater and opens one pull request that merges itself once Validate
+# passes. The daily run always runs the update job, which refreshes an open
+# update and closes superseded ones. It uses only this workflow's own token.
 #
 # The token may not change workflow files, so this file stays small and the
 # work lives in the vendored standard. If a release changes a workflow file,
@@ -12,6 +14,7 @@ name: Standard update
 on:
   schedule:
     - cron: '23 14 * * *'
+    - cron: '*/15 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -25,8 +28,33 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  release:
+    name: Find a new release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      new: ${{ steps.compare.outputs.new }}
+    steps:
+      - name: Compare with the newest release
+        id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          latest=$(git ls-remote --tags --refs https://github.com/LasVegasForTransit/repository-tooling.git |
+            sed -nE 's|.*refs/tags/(v[0-9]+\.[0-9]+\.[0-9]+)$|\1|p' | sort -V | tail -n 1)
+          current=$(gh api "repos/$GITHUB_REPOSITORY/contents/.lvbt/web-platform.json" \
+            -H 'Accept: application/vnd.github.raw' | jq -r '.release // ""')
+          open=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=${GITHUB_REPOSITORY_OWNER}:automation/repository-standard-$latest" --jq length)
+          echo "Newest release $latest; this repository has ${current:-none}; open update pull requests: $open."
+          if [ "$latest" != "$current" ] && [ "$open" = 0 ]; then
+            echo 'new=true' >> "$GITHUB_OUTPUT"
+          fi
+
   update:
     name: Update the standard
+    needs: release
+    if: github.event.schedule != '*/15 * * * *' || needs.release.outputs.new == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

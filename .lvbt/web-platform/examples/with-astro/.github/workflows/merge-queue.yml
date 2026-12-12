@@ -1,0 +1,81 @@
+# The merge queue's "Validate". A queued pull request whose tree is exactly the
+# tree it had when its own "Validate" passed (it was already up to date with
+# main) has passed CI and every gate in it on that tree, so the queue reuses
+# that result. Otherwise, when main has moved or several pull requests share a
+# group, CI runs in full on the merge group.
+name: Merge queue
+
+on:
+  merge_group:
+
+permissions:
+  actions: read
+  checks: read
+  contents: read
+  packages: read
+  pull-requests: read
+
+concurrency:
+  group: merge-queue-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tested:
+    name: Find a tested tree
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tested: ${{ steps.compare.outputs.tested }}
+    steps:
+      - name: Compare with the pull request's validated tree
+        id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.event.merge_group.head_ref }}
+          HEAD_SHA: ${{ github.event.merge_group.head_sha }}
+        run: |
+          set -euo pipefail
+          number=$(sed -nE 's|^refs/heads/gh-readonly-queue/.+/pr-([0-9]+)-[0-9a-f]{40}$|\1|p' <<<"$HEAD_REF")
+          if [ -z "$number" ]; then
+            echo "Cannot read a pull request number from $HEAD_REF; running CI."
+            exit 0
+          fi
+          tree() { gh api "repos/$GITHUB_REPOSITORY/git/commits/$1" --jq .tree.sha; }
+          pr_head=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$number" --jq .head.sha)
+          group_tree=$(tree "$HEAD_SHA")
+          pr_tree=$(tree "$pr_head")
+          if [ "$group_tree" != "$pr_tree" ]; then
+            echo "The merge group's tree differs from #$number's head $pr_head; running CI."
+            exit 0
+          fi
+          passed=$(gh api "repos/$GITHUB_REPOSITORY/commits/$pr_head/check-runs?check_name=Validate&filter=all&per_page=100" \
+            --jq '[.check_runs[] | select(.app.slug == "github-actions" and .conclusion == "success")] | length')
+          if [ "$passed" = 0 ]; then
+            echo "#$number's head $pr_head has no passing Validate; running CI."
+            exit 0
+          fi
+          echo "#$number's head $pr_head passed Validate on this exact tree ($group_tree)."
+          echo 'tested=true' >> "$GITHUB_OUTPUT"
+
+  ci:
+    name: CI
+    needs: tested
+    # A failed comparison runs CI rather than blocking the queue.
+    if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' }}
+    uses: ./.github/workflows/ci.yml
+
+  validate:
+    name: Validate
+    if: ${{ always() }}
+    needs: [tested, ci]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require a tested tree or a passing CI run
+        env:
+          TESTED: ${{ needs.tested.outputs.tested }}
+          CI: ${{ needs.ci.result }}
+        run: |
+          if [ "$TESTED" = true ] || [ "$CI" = success ]; then exit 0; fi
+          echo "CI did not pass on the merge group: $CI." >&2
+          exit 1

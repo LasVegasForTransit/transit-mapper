@@ -19,10 +19,10 @@
     "react-dom": "catalog:"
   },
   "devDependencies": {
-    "@lasvegasfortransit/eslint-config": "0.11.0",
-    "@lasvegasfortransit/playwright-config": "0.11.0",
-    "@lasvegasfortransit/typescript-config": "0.11.0",
-    "@lasvegasfortransit/vitest-config": "0.11.0",
+    "@lasvegasfortransit/eslint-config": "0.12.0",
+    "@lasvegasfortransit/playwright-config": "0.12.0",
+    "@lasvegasfortransit/typescript-config": "0.12.0",
+    "@lasvegasfortransit/vitest-config": "0.12.0",
     "@playwright/test": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@types/node": "catalog:",
