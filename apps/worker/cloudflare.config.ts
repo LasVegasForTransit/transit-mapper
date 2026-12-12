@@ -52,7 +52,8 @@ function limiter(namespace: string, limit: number, period: 10 | 60, preview: boo
   });
 }
 function previewDatabaseId(): string {
-  return process.env.TRANSITMAPPER_PREVIEW_DB_ID || databaseId(true);
+  const override = process.env.TRANSITMAPPER_PREVIEW_DB_ID;
+  return override ? override : databaseId(true);
 }
 
 export default defineConfig(({ mode }) => {
