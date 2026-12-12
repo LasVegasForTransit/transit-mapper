@@ -68,14 +68,13 @@ export function latestRelease(tags: string[]): string | undefined {
 }
 
 /**
- * Whether moving from one release to another is a patch: fixes only, so its update merges itself.
- * A minor or major step can change behavior, so a maintainer merges it after reading the notes.
+ * Whether an update moves a repository that already vendors a release to a newer one. Such an update
+ * merges itself once `Validate` passes: the repository's own checks decide, not a maintainer. A first
+ * adoption has no release to compare against, so a maintainer merges it.
  */
-export function isPatchUpdate(from: string | null | undefined, to: string): boolean {
+export function isAutomaticUpdate(from: string | null | undefined, to: string): boolean {
   if (!from || !STABLE_TAG.test(from)) return false;
-  const [fromMajor, fromMinor] = parseRelease(from);
-  const [toMajor, toMinor] = parseRelease(to);
-  return fromMajor === toMajor && fromMinor === toMinor && compareReleases(to, from) > 0;
+  return compareReleases(to, from) > 0;
 }
 
 export function updateBranch(tag: string): string {
@@ -134,8 +133,8 @@ export function pullRequestBody(options: {
     `${change} ${notes}`,
     '',
     automerge
-      ? "This pull request was opened by this repository's `Standard update` workflow. It is a patch release, so it merges itself once `Validate` passes. If `Validate` fails, fix the repository on this branch; a newer release closes this pull request and opens its own."
-      : "This pull request was opened by this repository's `Standard update` workflow. It is a minor release, which can change how the repository works, so a maintainer merges it after reading the release notes. If `Validate` fails, fix the repository on this branch; a newer release closes this pull request and opens its own.",
+      ? "This pull request was opened by this repository's `Standard update` workflow and merges itself once `Validate` passes. If `Validate` fails, fix the repository on this branch; a newer release closes this pull request and opens its own."
+      : "This pull request was opened by this repository's `Standard update` workflow. It is this repository's first release of the standard, so a maintainer merges it. If `Validate` fails, fix the repository on this branch; a newer release closes this pull request and opens its own.",
     '',
     '# Follow-ups',
     '',

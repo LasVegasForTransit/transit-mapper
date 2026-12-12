@@ -8,7 +8,7 @@ import {
   type RegistryEntry,
   type Runner,
   applyRelease,
-  isPatchUpdate,
+  isAutomaticUpdate,
   planOpenUpdates,
   propagationTargets,
   readRegistry,
@@ -237,7 +237,7 @@ export async function proposeRelease(options: {
   runner?: Runner;
 }): Promise<string | undefined> {
   const { target, entry, tag, changed, from, runner = run } = options;
-  const automerge = isPatchUpdate(from, tag);
+  const automerge = isAutomaticUpdate(from, tag);
   const open = openUpdates(target, runner);
   const { superseded, newer } = planOpenUpdates(open, tag);
   if (newer.length > 0) {
