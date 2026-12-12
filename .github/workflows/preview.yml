@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   preview:
-    uses: LasVegasForTransit/repository-tooling/.github/workflows/release-pr-preview.yml@3567f0cb1345e8756eb5d84e0a3ea7b62695125a
+    uses: LasVegasForTransit/repository-tooling/.github/workflows/release-pr-preview.yml@cc8a9cf6af844c8a7be40356d488473f55f54fe3
     with:
       enabled: true
       publication-mode: named-staging
