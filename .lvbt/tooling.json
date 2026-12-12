@@ -45,7 +45,6 @@
     "workersDevSubdomain": "las-vegas-for-better-transit",
     "artifactPrefix": "transitmapper-release",
     "publicationMode": "named-staging",
-    "previewProtection": "public",
     "previewBindings": {
       "SITE_URL": {
         "type": "text",

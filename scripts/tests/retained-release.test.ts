@@ -54,7 +54,6 @@ test('the declared release preserves production DO identity and frozen SQL while
     productionWorker: 'transitmapper',
     previewWorker: 'transitmapper-preview',
     workersDevSubdomain: 'las-vegas-for-better-transit',
-    previewProtection: 'public',
     previewReadOnlyBindings: ['GTFS_ARCHIVES'],
     migrations: [{ binding: 'DB', directory: 'src/migrations' }],
   });
