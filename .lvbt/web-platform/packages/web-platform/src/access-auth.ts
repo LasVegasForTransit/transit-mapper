@@ -6,8 +6,13 @@ export interface AccessCredentials {
 export function accessCredentials(
   env: Record<string, string | undefined>,
 ): AccessCredentials | undefined {
-  const clientId = env.CF_ACCESS_CLIENT_ID?.trim();
-  const clientSecret = env.CF_ACCESS_CLIENT_SECRET?.trim();
+  // A run that minted its own service token (staging-access.ts) exports it under these names,
+  // because a workflow's own env keys take precedence over values written to GITHUB_ENV.
+  const run = [env.LVBT_ACCESS_CLIENT_ID, env.LVBT_ACCESS_CLIENT_SECRET].some((value) =>
+    Boolean(value?.trim()),
+  );
+  const clientId = (run ? env.LVBT_ACCESS_CLIENT_ID : env.CF_ACCESS_CLIENT_ID)?.trim();
+  const clientSecret = (run ? env.LVBT_ACCESS_CLIENT_SECRET : env.CF_ACCESS_CLIENT_SECRET)?.trim();
   if (Boolean(clientId) !== Boolean(clientSecret))
     throw new Error('Set both Cloudflare Access service credentials.');
   return clientId && clientSecret ? { clientId, clientSecret } : undefined;

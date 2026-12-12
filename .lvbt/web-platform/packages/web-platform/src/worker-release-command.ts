@@ -62,8 +62,6 @@ async function sourceRelease(config: ReleaseConfiguration, values: ReleaseOption
           values['run-id'] === '' ? undefined : values['run-id'],
           {
             previewIdentity: async () => {
-              if (config.previewProtection === 'public')
-                return await readReleaseIdentity(config.previewUrl, { app: config.profile });
               const credentials = accessCredentials(process.env);
               if (!credentials)
                 throw new Error(

@@ -48,11 +48,8 @@ export async function runReleaseSmoke(
     publicCheck: values.public,
     protectedCheck: values.protected,
   });
-  // A repository may declare its named staging origin public: it still serves only that origin and
-  // stays unindexed, but anonymous requests reach it, so no Access denial or credential applies.
-  const accessProtected = values.protected && config.previewProtection !== 'public';
-  const credentials = accessProtected ? accessCredentials(process.env) : undefined;
-  if (accessProtected) {
+  const credentials = values.protected ? accessCredentials(process.env) : undefined;
+  if (values.protected) {
     if (!credentials)
       throw new Error('Protected staging verification requires Access credentials.');
     assert.ok(

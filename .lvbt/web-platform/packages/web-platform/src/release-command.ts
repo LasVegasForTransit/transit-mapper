@@ -8,6 +8,7 @@ import { runWorkerRelease } from './worker-release-command.js';
 import { runWorkerReleaseSmoke } from './worker-release-smoke.js';
 import { runPublication } from './record-publication-command.js';
 import { runReleaseMigrations } from './saved-release-migrations.js';
+import { runStagingAccess } from './staging-access.js';
 
 const [command, root, ...args] = process.argv.slice(2);
 if (!root) throw new Error('Pass the repository root.');
@@ -35,5 +36,6 @@ if (command === 'attestation' && args[0] === 'manifest') {
   else if (command === 'smoke') await runWorkerReleaseSmoke(config, args);
   else if (command === 'attestation') await runReleaseAttestation(config, args);
   else if (command === 'migrate') await runReleaseMigrations(config, args);
-  else throw new Error('Use promote, worker-release, publication, smoke, or migrate.');
+  else if (command === 'access') await runStagingAccess(config, args);
+  else throw new Error('Use promote, worker-release, publication, smoke, migrate, or access.');
 }

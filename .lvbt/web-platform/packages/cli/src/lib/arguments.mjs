@@ -41,6 +41,7 @@ const valued = new Set([
   '--activation',
   '--verification',
   '--url',
+  '--state-file',
 ]);
 
 /** `<command> [positional...] [--flag] [--option value]`. Unknown options are an error. */
