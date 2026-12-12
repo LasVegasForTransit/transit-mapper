@@ -35,8 +35,9 @@ teardown. Production routes and scheduled triggers are never inherited by a PR W
 ## Shared preview resources
 
 Every preview uses the reviewed `transitmapper-preview` D1 database. Its real ID is committed in
-`wrangler.toml` and in the release `previewBindings` of `.lvbt/tooling.json`. The producer checks that preview and production database IDs differ. Closing a
-pull request does not delete this shared database or its rows.
+`wrangler.toml` and in the release `previewBindings` of `.lvbt/tooling.json`. The producer checks
+that preview and production database IDs differ. Closing a pull request does not delete this
+shared database or its rows.
 
 Migrations remain append-only, as [`check:migrations`](../reference/checks.md) requires. Frozen SQL
 runs before candidate HTTP or browser checks, so code never starts acceptance against a missing
