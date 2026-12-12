@@ -23,6 +23,7 @@ const flags = [
   'activation',
   'verification',
   'url',
+  'state-file',
 ];
 
 export async function release({ cwd, options = {} }) {
@@ -36,6 +37,7 @@ export async function release({ cwd, options = {} }) {
     'attestation',
     'pr-preview',
     'isolated-pr-preview',
+    'access',
   ].includes(positionals[0])
     ? positionals[0]
     : 'worker-release';

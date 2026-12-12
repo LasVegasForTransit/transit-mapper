@@ -36,7 +36,7 @@ jobs:
 
   staging:
     needs: [build, attest]
-    uses: LasVegasForTransit/repository-tooling/.github/workflows/release-publish.yml@141cafabceeebaef795812d530f573e56e01d2df
+    uses: LasVegasForTransit/repository-tooling/.github/workflows/release-publish.yml@b6bd1b05b5ec1ff4ed03c2a95efa45ad24e8c51d
     with:
       target: preview
       attestation-prefix: attestation-app-release

@@ -31,13 +31,13 @@ concurrency:
 jobs:
   source:
     if: github.ref == 'refs/heads/main'
-    uses: LasVegasForTransit/repository-tooling/.github/workflows/release-source.yml@3567f0cb1345e8756eb5d84e0a3ea7b62695125a
+    uses: LasVegasForTransit/repository-tooling/.github/workflows/release-source.yml@b6bd1b05b5ec1ff4ed03c2a95efa45ad24e8c51d
     with:
       run-id: ${{ inputs.run_id }}
     secrets: inherit
   promote:
     needs: source
-    uses: LasVegasForTransit/repository-tooling/.github/workflows/release-publish.yml@141cafabceeebaef795812d530f573e56e01d2df
+    uses: LasVegasForTransit/repository-tooling/.github/workflows/release-publish.yml@b6bd1b05b5ec1ff4ed03c2a95efa45ad24e8c51d
     with:
       target: production
       expected-version: ${{ inputs.expected_version }}
