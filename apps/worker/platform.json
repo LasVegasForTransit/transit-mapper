@@ -63,10 +63,6 @@
         "name": "PUBLIC_LVBT_LABS_CWA_TOKEN",
         "environment": "production",
         "purpose": "Public analytics token for labs.lasvegasfortransit.org."
-      },
-      {
-        "name": "LVBT_PREVIEW_BINDINGS",
-        "purpose": "Reviewed named-staging binding declarations as JSON: real isolated preview D1 ID, separate Durable Object Worker, distinct account-scoped limiter namespaces, canonical public vars/assets, and the shared read-only GTFS bucket. This repository-level declaration is read by build, source verification, and both publication environments."
       }
     ],
     "governance": true

@@ -12,7 +12,7 @@ test('the application deploy alias cannot bypass retained publication from its p
   expect(read('package.json')).not.toContain('cf deploy');
 });
 
-test('main builds, signs, and stages retained TransitMapper bytes without automatic production activation', () => {
+test('main builds, signs, and stages retained TransitMapper bytes, then dispatches their promotion', () => {
   const staging = read('.github/workflows/deploy-production.yml');
   expect(staging).toContain('release-build.yml@');
   expect(staging).toContain('release-attest.yml@');
@@ -24,6 +24,9 @@ test('main builds, signs, and stages retained TransitMapper bytes without automa
   expect(staging).not.toContain('migrations apply');
   expect(staging).toContain('googleapis/release-please-action@');
   expect(staging).toContain('uses: ./.github/workflows/performance.yml');
+  expect(staging).toMatch(/promote:\n(?:.*\n)*? {4}needs: staging\n/);
+  expect(staging).toContain('gh workflow run promote.yml');
+  expect(staging).toContain('-f run_id="$RUN_ID"');
 });
 
 test('only explicit promotion selects the retained source and named production activation', () => {
@@ -35,7 +38,7 @@ test('only explicit promotion selects the retained source and named production a
   expect(promotion).toContain('publication-mode: named-staging');
   expect(promotion).toContain('attestation-prefix: attestation-transitmapper-release');
   expect(promotion).toContain('browser-script: release:acceptance');
-  expect(promotion).toContain('preview-environment: preview');
+  expect(promotion).toContain('preview-environment: production');
   expect(promotion).toContain('production-environment: production');
 });
 
@@ -51,7 +54,7 @@ test('the declared release preserves production DO identity and frozen SQL while
     productionWorker: 'transitmapper',
     previewWorker: 'transitmapper-preview',
     workersDevSubdomain: 'las-vegas-for-better-transit',
-    previewBindingsEnv: 'LVBT_PREVIEW_BINDINGS',
+    previewProtection: 'public',
     previewReadOnlyBindings: ['GTFS_ARCHIVES'],
     migrations: [{ binding: 'DB', directory: 'src/migrations' }],
   });

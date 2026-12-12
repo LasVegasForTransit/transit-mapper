@@ -34,9 +34,8 @@ teardown. Production routes and scheduled triggers are never inherited by a PR W
 
 ## Shared preview resources
 
-Every preview uses the reviewed `transitmapper-preview` D1 database. The explicit
-`LVBT_PREVIEW_BINDINGS` declaration must supply its real ID; the local placeholder is not accepted
-for publication. The producer checks that preview and production database IDs differ. Closing a
+Every preview uses the reviewed `transitmapper-preview` D1 database. Its real ID is committed in
+`wrangler.toml` and in the release `previewBindings` of `.lvbt/tooling.json`. The producer checks that preview and production database IDs differ. Closing a
 pull request does not delete this shared database or its rows.
 
 Migrations remain append-only, as [`check:migrations`](../reference/checks.md) requires. Frozen SQL
@@ -59,9 +58,9 @@ The `preview` GitHub environment retains the existing `CLOUDFLARE_API_TOKEN` sec
 Basic development and local validation do not require Cloudflare credentials.
 
 PR previews preserve the existing public policy. The shared workflow provides no Access service
-credentials to public preview acceptance. The separately retained staging Worker is protected by
-Access and uses credentials confined to its approved origin. No preview credentials are passed
-to the production activation job.
+credentials to public preview acceptance. The retained staging Worker is public and unindexed
+(`previewProtection: "public"`): it serves the build about to ship, so it holds nothing that
+production will not show shortly after.
 
 A fork gets no deploy or teardown job. The workflow never uses `pull_request_target` to execute
 branch code with privileged credentials. Same-repository branch publication still runs code from

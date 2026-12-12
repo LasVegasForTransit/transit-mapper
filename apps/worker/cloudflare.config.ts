@@ -52,13 +52,7 @@ function limiter(namespace: string, limit: number, period: 10 | 60, preview: boo
   });
 }
 function previewDatabaseId(): string {
-  if (process.env.TRANSITMAPPER_PREVIEW_DB_ID) return process.env.TRANSITMAPPER_PREVIEW_DB_ID;
-  const declarations = process.env.LVBT_PREVIEW_BINDINGS;
-  if (!declarations) return databaseId(true);
-  const bindings = JSON.parse(declarations) as { DB?: { id?: unknown } };
-  if (typeof bindings.DB?.id !== 'string')
-    throw new Error('LVBT_PREVIEW_BINDINGS must declare the reviewed preview DB ID.');
-  return bindings.DB.id;
+  return process.env.TRANSITMAPPER_PREVIEW_DB_ID || databaseId(true);
 }
 
 export default defineConfig(({ mode }) => {
