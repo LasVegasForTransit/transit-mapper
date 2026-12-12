@@ -58,9 +58,10 @@ The `preview` GitHub environment retains the existing `CLOUDFLARE_API_TOKEN` sec
 Basic development and local validation do not require Cloudflare credentials.
 
 PR previews preserve the existing public policy. The shared workflow provides no Access service
-credentials to public preview acceptance. The retained staging Worker is public and unindexed
-(`previewProtection: "public"`): it serves the build about to ship, so it holds nothing that
-production will not show shortly after.
+credentials to public preview acceptance. The separately retained staging Worker is protected by
+Access. CI keeps that Access application in place and uses a short-lived service token per run
+(standard `CLOUDFLARE_ACCESS_API_TOKEN`). No preview credentials are passed to the production
+activation job.
 
 A fork gets no deploy or teardown job. The workflow never uses `pull_request_target` to execute
 branch code with privileged credentials. Same-repository branch publication still runs code from

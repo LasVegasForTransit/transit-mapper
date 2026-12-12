@@ -160,5 +160,6 @@ Durable Object Worker is `transitmapper-preview`; limiter namespaces are `2001` 
 reads `transitmapper-data` through the reviewed read-only handler contract. Change these IDs
 only through a reviewed configuration pull request.
 
-Staging is public and unindexed (`previewProtection: "public"`), so it needs no Cloudflare
-Access application or Access credentials.
+Staging is protected by Cloudflare Access. With the organization secret
+`CLOUDFLARE_ACCESS_API_TOKEN`, each staging and promotion run ensures the Access application and
+uses a short-lived service token, so no Access credential is stored.
